@@ -1,0 +1,200 @@
+# BudgetBee — Flutter Finance App Implementation Plan
+
+A modern budget & finance tracking app for **students and office workers**, targeting **Android**. Inspired by the FinWise Finance UI Kit from Figma.
+
+---
+
+## Design Reference (Figma Analysis)
+
+| Token | Value |
+|---|---|
+| Primary Green | `#00D09E` |
+| Dark Background | `#0E3E3E` |
+| Light Background | `#F1FDF2` |
+| Card Background | `#DFF7E2` |
+| Font | Poppins (Google Fonts) |
+| Corner Radius | 16–24px |
+| Nav Tabs | 5 (Home, Stats, Add, Budget, Profile) |
+
+---
+
+## Proposed Changes
+
+### Project Initialization
+
+#### [NEW] Flutter Project — `d:\App\BudgetBee`
+Run `flutter create . --org com.budgetbee --platforms android` in the directory.
+
+---
+
+### Dependencies
+
+#### [MODIFY] `pubspec.yaml`
+Add the following packages:
+- `flutter_riverpod` — State management
+- `hive_flutter` + `hive_generator` + `build_runner` — Local persistence
+- `google_fonts` — Poppins typography
+- `fl_chart` — Bar & pie charts for statistics
+- `intl` — Currency and date formatting
+- `uuid` — Unique IDs for transactions
+- `flutter_animate` — Smooth animations
+- `gap` — Layout spacing helper
+- `iconsax` — Modern finance icons
+
+---
+
+### Folder Structure
+
+```
+lib/
+├── main.dart
+├── app.dart                     # MaterialApp + theme
+├── core/
+│   ├── theme/
+│   │   ├── app_colors.dart
+│   │   ├── app_text_styles.dart
+│   │   └── app_theme.dart
+│   └── utils/
+│       ├── currency_formatter.dart
+│       └── date_formatter.dart
+├── models/
+│   ├── transaction.dart         # Hive model
+│   ├── category.dart
+│   └── budget.dart
+├── services/
+│   └── hive_service.dart        # DB read/write helpers
+├── providers/
+│   ├── transaction_provider.dart
+│   ├── budget_provider.dart
+│   └── category_provider.dart
+└── screens/
+    ├── splash/splash_screen.dart
+    ├── onboarding/onboarding_screen.dart
+    ├── home/home_screen.dart
+    ├── transactions/transactions_screen.dart
+    ├── add_transaction/add_transaction_screen.dart
+    ├── statistics/statistics_screen.dart
+    ├── budget/budget_screen.dart
+    ├── profile/profile_screen.dart
+    └── main_shell.dart          # Bottom nav shell
+```
+
+---
+
+### Screens
+
+#### [NEW] Splash Screen
+- BudgetBee logo + green gradient
+- 2-second delay → navigates to Onboarding or Home
+
+#### [NEW] Onboarding Screen (3 slides)
+- Slide 1: "Track your money" 
+- Slide 2: "Set budgets"  
+- Slide 3: "Reach your goals"  
+- PageView with dot indicator + "Get Started" button
+
+#### [NEW] Home / Dashboard Screen
+- Greeting header (Good Morning, Vivek!)
+- **Total Balance card** (green gradient)
+- Income & Expense summary row
+- Recent Transactions list (last 5)
+- Quick Add FAB button
+
+#### [NEW] Statistics Screen
+- Monthly toggle (Previous / Current month)
+- **Bar chart** (weekly spend by day) using `fl_chart`
+- **Category breakdown** list with percentage bars
+- Income vs Expense toggle
+
+#### [NEW] Add Transaction Screen (Bottom Sheet / Full Screen)
+- Amount input (large, centered)
+- Type toggle: Income / Expense
+- Category picker (grid of icons)
+- Date picker
+- Note field
+- Save button
+
+#### [NEW] Budget Screen
+- Monthly budget cards per category
+- Progress bar showing spent vs budget
+- Add budget button
+- Alert color when >80% spent (orange), >100% (red)
+
+#### [NEW] Transactions Screen
+- Searchable, scrollable list
+- Filter by: All / Income / Expense
+- Grouped by date
+- Swipe to delete
+
+#### [NEW] Profile / Settings Screen
+- User name & avatar (emoji)
+- Currency selector
+- Notification toggle (placeholder)
+- About section
+
+#### [NEW] Bottom Navigation Shell
+- 5 tabs: Home · Stats · ＋ (FAB style) · Budget · Profile
+- Animated active indicator
+
+---
+
+### Data Layer
+
+#### [NEW] `transaction.dart` — Hive Model
+```dart
+@HiveType(typeId: 0)
+class Transaction {
+  String id, title, note, categoryId;
+  double amount;
+  bool isIncome;
+  DateTime date;
+}
+```
+
+#### [NEW] `budget.dart` — Hive Model
+```dart
+@HiveType(typeId: 1)
+class Budget {
+  String categoryId;
+  double limit;
+  int month, year;
+}
+```
+
+#### [NEW] `hive_service.dart`
+Wrapper around Hive boxes with CRUD methods for transactions and budgets.
+
+---
+
+## Verification Plan
+
+### Manual Testing on Android
+
+> [!IMPORTANT]
+> Run the app using `flutter run` with an Android emulator or USB-connected Android device.
+
+**Steps:**
+1. Run `flutter run` from `d:\App\BudgetBee`
+2. Verify splash screen shows and transitions to onboarding
+3. Tap "Get Started" → lands on Home Screen
+4. Tap FAB → Add Transaction form opens
+5. Add an income entry (₹5000, Salary, today)
+6. Add an expense entry (₹200, Food, today)
+7. Verify Home screen shows correct balance (₹4800)
+8. Navigate to Statistics → verify bar chart renders
+9. Navigate to Budget → add a monthly budget
+10. Navigate to Transactions → verify both entries appear
+11. Swipe-delete one entry → verify it's removed
+12. Tap Profile → change user name
+
+### Build Check
+```
+flutter build apk --debug
+```
+- Must complete without errors
+
+### Analysis Check
+```
+flutter analyze
+```
+- Zero errors (warnings acceptable)
