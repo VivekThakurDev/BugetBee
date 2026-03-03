@@ -7,6 +7,8 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/transaction_provider.dart';
+import '../../services/auth_service.dart';
+import '../auth/phone_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -145,12 +147,52 @@ class ProfileScreen extends ConsumerWidget {
                     color: AppColors.income,
                     onTap: null,
                   ),
+                  const Gap(24),
+                  // Logout
+                  _SettingsTile(
+                    icon: Icons.logout_rounded,
+                    label: 'Logout',
+                    subtitle: 'Sign out of your account',
+                    color: AppColors.expense,
+                    onTap: () => _confirmLogout(context),
+                  ),
                 ],
               ),
             ).animate(delay: 300.ms).fadeIn(duration: 400.ms),
             const Gap(100),
           ],
         ),
+      ),
+    );
+  }
+
+  void _confirmLogout(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to sign out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await AuthService.signOut();
+              if (context.mounted) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const PhoneScreen()),
+                  (route) => false,
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.expense),
+            child: const Text('Logout'),
+          ),
+        ],
       ),
     );
   }
